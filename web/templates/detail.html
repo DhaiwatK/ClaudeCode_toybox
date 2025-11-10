@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}} - Job Details</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2em;
+        }
+
+        nav {
+            margin-top: 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 20px;
+            padding: 5px 10px;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .job-detail {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .job-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .job-title {
+            font-size: 2em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .job-meta {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .job-meta-item {
+            display: inline-block;
+            margin-right: 20px;
+            margin-bottom: 10px;
+        }
+
+        .job-section {
+            margin-bottom: 30px;
+        }
+
+        .job-section h2 {
+            font-size: 1.4em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .job-description {
+            color: #555;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 1em;
+            transition: opacity 0.2s;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .raw-data {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .raw-data pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>MBA Job Board</h1>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/stats">Stats</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="/" class="back-link">← Back to Jobs</a>
+
+        <div class="job-detail">
+            <div class="job-header">
+                <h1 class="job-title">{{.Title}}</h1>
+                <div class="job-meta">
+                    {{if .Company}}
+                    <div class="job-meta-item">
+                        🏢 <strong>Company:</strong> {{.Company}}
+                    </div>
+                    {{end}}
+                    {{if .Location}}
+                    <div class="job-meta-item">
+                        📍 <strong>Location:</strong> {{.Location}}
+                    </div>
+                    {{end}}
+                    <div class="job-meta-item">
+                        📅 <strong>Scraped:</strong> {{.Job.ScrapedAt.Format "Jan 2, 2006 3:04 PM"}}
+                    </div>
+                </div>
+            </div>
+
+            {{if .Description}}
+            <div class="job-section">
+                <h2>Description</h2>
+                <div class="job-description">{{.Description}}</div>
+            </div>
+            {{end}}
+
+            <div class="job-actions">
+                <a href="{{.Job.JobURL}}" target="_blank" class="btn btn-primary">Apply Now</a>
+                <a href="/" class="btn btn-secondary">Back to Jobs</a>
+            </div>
+
+            <div class="job-section">
+                <h2>Raw Data</h2>
+                <details>
+                    <summary style="cursor: pointer; padding: 10px; background-color: #e9ecef; border-radius: 3px;">
+                        Click to view raw job data
+                    </summary>
+                    <div class="raw-data">
+                        <pre>{{printf "%s" .Job.RawData}}</pre>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

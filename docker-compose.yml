@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: job-scraper-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jobscraper}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-jobs}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobscraper"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  scraper:
+    build:
+      context: ./scraper
+      dockerfile: Dockerfile
+    container_name: job-scraper-worker
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-jobscraper}:${POSTGRES_PASSWORD:-devpassword}@postgres:5432/${POSTGRES_DB:-jobs}
+      SCRAPE_FREQUENCY: ${SCRAPE_FREQUENCY:-0 2 * * *}
+      HIRING_CAFE_DAYS_BACK: ${HIRING_CAFE_DAYS_BACK:-60}
+      RETRY_ATTEMPTS: ${RETRY_ATTEMPTS:-3}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./scraper:/app
+      - scraper-logs:/app/logs
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: job-scraper-web
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-jobscraper}:${POSTGRES_PASSWORD:-devpassword}@postgres:5432/${POSTGRES_DB:-jobs}?sslmode=disable
+      API_PORT: ${API_PORT:-8080}
+      ENV: ${ENV:-development}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # volumes:
+    #   - ./web:/app  # Commented out for production - uncomment for development hot reload
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: job-scraper-frontend
+    environment:
+      VITE_API_URL: http://localhost:8080
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host 0.0.0.0
+
+volumes:
+  postgres-data:
+  scraper-logs:

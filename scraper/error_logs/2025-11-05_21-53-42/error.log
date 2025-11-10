@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/botasaurus/browser_decorator.py", line 201, in run_task
+    result = func(driver, data)
+             ^^^^^^^^^^^^^^^^^^
+TypeError: HiringCafeScraper.scrape_page() missing 1 required positional argument: 'page'

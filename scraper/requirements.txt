@@ -1,0 +1,7 @@
+botasaurus==4.0.88
+psycopg2-binary==2.9.9
+pydantic==2.5.0
+python-dotenv==1.0.0
+requests==2.31.0
+pytest==7.4.3
+pytest-mock==3.12.0
